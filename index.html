@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amigo invisible: listas de deseos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#160b0c);--card:light-dark(#fff,#24151a);--ink:light-dark(#2a1215,#f6ecea);--mute:light-dark(#7a6264,#b9a3a5);--red:light-dark(#b4161f,#c8323a);--redd:light-dark(#8c0f17,#8f1a22);--gold:#e2b13c;--line:light-dark(#ecdfdc,#3a2529);--soft:light-dark(#fbeceb,#2e1a1e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn-red{background:var(--red);border-color:var(--red);color:#fff}
+.btn-danger{color:var(--red);border-color:var(--red)}
+.hide{display:none!important}
+input,textarea,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label,.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+label small,.lbl small{font-weight:400;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>input{flex:1 1 220px}
+.err{color:var(--red);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cabecera */
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden;padding:clamp(22px,3vw,40px) max(5vw,16px) clamp(26px,3vw,44px)}
+.top::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 46px,rgba(255,255,255,.06) 46px 52px);pointer-events:none}
+.ribbon{position:absolute;top:0;bottom:0;right:clamp(40px,14vw,220px);width:26px;background:linear-gradient(90deg,#c9962a,var(--gold) 40%,#f3cf72 55%,#c9962a)}
+.top-in{position:relative;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:6px 0 0;opacity:.9;max-width:56ch}
+.me{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(0,0,0,.18);padding:6px 6px 6px 14px;border-radius:22px;position:relative;z-index:1}
+.me button{background:#fff;color:var(--redd);border:0;border-radius:999px;min-height:36px;padding:0 14px;font-size:14px}
+
+/* pantallas sencillas */
+.box{max-width:560px;margin:40px auto;padding:0 max(5vw,16px)}
+.box h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}
+.box p{margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.chips button{border-radius:999px;border:2px solid var(--line);font-size:17px}
+.chips button:not(:disabled):hover{border-color:var(--red);color:var(--red)}
+.chips button:disabled{opacity:.45;text-decoration:line-through}
+.code{letter-spacing:.4em;font-size:24px;text-align:center;font-variant-numeric:tabular-nums}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.links button{background:none;border:0;padding:0;min-height:32px;color:var(--red);text-decoration:underline;font-weight:600}
+
+/* app */
+.app{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 64px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start}
+.side h3{font-family:Figtree,sans-serif;font-size:13px;font-weight:700;color:var(--mute);margin:0 0 10px}
+.people{display:flex;flex-direction:column;gap:6px}
+.people button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-color:transparent;background:transparent;font-weight:500;padding:0 14px}
+.people button:hover{background:var(--soft)}
+.people button[aria-current=true]{background:var(--card);border-color:var(--line);box-shadow:0 2px 0 var(--line);font-weight:700;color:var(--red)}
+.people .n{font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.people .you{font-size:12px;color:var(--mute);font-weight:500}
+.mybuys{margin-top:28px;padding:16px;border:1px dashed var(--line);border-radius:12px;font-size:14px}
+.mybuys ul{margin:6px 0 0;padding-left:18px}.mybuys li{margin:4px 0}.mybuys p{margin:4px 0 0;color:var(--mute)}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);gap:20px}.people{flex-direction:row;overflow-x:auto;padding-bottom:6px}.people button{flex:none;border-color:var(--line);background:var(--card)}.mybuys{display:none}}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:18px}
+.head h2{font-size:clamp(32px,4.5vw,46px)}
+.head .sum{color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* formulario */
+.add{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,24px);margin-bottom:26px}
+.add h3{font-size:24px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.grid .full{grid-column:1/-1}
+.fetch{font-size:14px;color:var(--mute);margin:6px 0 0;min-height:1.4em}
+.photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo img{width:120px;height:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+details.more{margin-top:4px}details.more summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.stores{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.stores a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.stores a:hover{background:var(--red);color:#fff}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* etiquetas */
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 18px 18px 6px;padding:18px 18px 16px 44px;box-shadow:0 2px 0 var(--line),0 10px 24px -18px rgba(80,10,15,.5);display:flex;flex-direction:column;gap:8px}
+.tag::before{content:"";position:absolute;left:16px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.tag::after{content:"";position:absolute;left:21px;top:34px;bottom:18px;width:2px;background:repeating-linear-gradient(var(--gold) 0 6px,transparent 6px 10px);opacity:.7}
+.tag .pic{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.tag h4{margin:0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute)}
+.price{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.prio{color:var(--red);font-weight:700;white-space:nowrap}
+.shop{background:var(--soft);color:var(--ink);padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.note{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.tools a,.tools button{min-height:40px;font-size:14px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px}
+.tools a{background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+.taken{opacity:.62}
+.badge{align-self:flex-start;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.mine-res{box-shadow:0 0 0 2px var(--gold)}.mine-res .badge{background:var(--gold);color:#2a1215}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);margin-top:22px}
+
+/* admin */
+.admin{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 64px;display:grid;gap:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,24px)}
+.panel h3{font-size:26px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td .row button{min-height:36px;font-size:13px;padding:0 10px}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.danger{border:2px solid var(--red)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td.num{text-align:left}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-size:13px}}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(92vw,520px);z-index:9;box-shadow:0 10px 30px -10px #0008}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div class="top-in">
+    <div>
+      <h1>Amigo invisible</h1>
+      <p>Apunta lo que te gustaría que te regalaran y cotillea las listas de los demás. Nadie sabe quién le toca a quién.</p>
+    </div>
+    <div class="me hide" id="meBox">
+      <span>Eres <b id="meName"></b></span>
+      <button type="button" id="btnLista" class="hide">Ver listas</button>
+      <button type="button" id="btnAdmin" class="hide">Administrar</button>
+      <button type="button" id="btnRename">Cambiar nombre</button>
+      <button type="button" id="btnSalir">Salir</button>
+    </div>
+  </div>
+</header>
+
+<div class="box" id="vLoading"><p class="mute">Abriendo los paquetes…</p></div>
+
+<section class="box hide" id="vConfig">
+  <h2>Falta configurar la web</h2>
+  <p>Abre el archivo <b>config.js</b> y pega la dirección y la clave de tu proyecto de Supabase (lo explica la guía).</p>
+</section>
+
+<section class="box hide" id="vLogin">
+  <h2>Entra con tu correo</h2>
+  <form id="fEmail">
+    <p>Te mandaremos un código para comprobar que eres tú. No hace falta contraseña.</p>
+    <label for="email">Tu correo</label>
+    <div class="row"><input id="email" type="email" required autocomplete="email" placeholder="nombre@gmail.com"><button class="btn-red" type="submit" id="btnSend">Enviar código</button></div>
+  </form>
+  <form id="fCode" class="hide">
+    <p>Te hemos enviado un código a <b id="sentTo"></b>. Mira también en spam o promociones.</p>
+    <label for="code">Código</label>
+    <div class="row"><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required><button class="btn-red" type="submit" id="btnVerify">Entrar</button></div>
+    <div class="links"><button type="button" id="btnResend">Reenviar código</button><button type="button" id="btnOtherMail">Usar otro correo</button></div>
+  </form>
+  <p class="err" id="loginErr" role="alert"></p>
+</section>
+
+<section class="box hide" id="vNoInv">
+  <h2>Tu correo no está invitado</h2>
+  <p>Has entrado como <b id="noInvMail"></b>, pero ese correo no está en la lista de invitados. Pide a quien organiza el amigo invisible que lo añada y vuelve a entrar.</p>
+  <button type="button" id="btnSalir2">Salir y probar con otro correo</button>
+</section>
+
+<section class="box hide" id="vJoin">
+  <h2 id="joinTitle">¿Quién eres?</h2>
+  <p id="joinSub" class="mute">Elige tu nombre para crear tu lista.</p>
+  <div class="chips" id="nameChips"></div>
+  <form id="fJoin" class="row">
+    <input id="joinName" maxlength="30" placeholder="O escribe otro nombre" aria-label="Tu nombre">
+    <button class="btn-red" type="submit">Guardar</button>
+    <button type="button" id="joinCancel" class="hide">Cancelar</button>
+  </form>
+  <p class="err" id="joinErr" role="alert"></p>
+</section>
+
+<main class="app hide" id="vApp">
+  <aside class="side">
+    <h3>Las listas</h3>
+    <nav class="people" id="people" aria-label="Personas"></nav>
+    <div class="mybuys" id="mybuys"></div>
+  </aside>
+  <section>
+    <div class="head"><h2 id="listTitle"></h2><span class="sum" id="listSum"></span></div>
+
+    <div class="add hide" id="addBox">
+      <h3 id="formTitle">Añadir un deseo</h3>
+      <p class="hint">Pega el enlace del producto de cualquier tienda: la foto, el nombre y el precio se rellenan solos.</p>
+      <form id="fItem" class="grid">
+        <div class="full"><label for="fUrl">Enlace del producto</label><input id="fUrl" type="url" inputmode="url" placeholder="https://www.amazon.es/…"><p class="fetch" id="fetchSt" role="status"></p>
+          <details class="more"><summary>¿Aún no lo tienes? Búscalo en una tienda (se abre aparte)</summary>
+            <input id="q" placeholder="¿Qué buscas?" aria-label="Qué buscas" style="margin-top:8px"><div class="stores" id="stores"></div></details></div>
+        <div class="full photo hide" id="photoBox"><img id="fImg" alt="Foto del producto" referrerpolicy="no-referrer"><button type="button" id="fImgDel">Quitar foto</button></div>
+        <div><label for="fTitle">Qué es</label><input id="fTitle" maxlength="160" required placeholder="Ej.: Libro «La sombra del viento»"></div>
+        <div><label for="fPrice">Precio aprox. <small>(€)</small></label><input id="fPrice" inputmode="decimal" maxlength="12" placeholder="25"></div>
+        <div><label for="fNote">Detalles <small>(talla, color, modelo…)</small></label><textarea id="fNote" maxlength="500"></textarea></div>
+        <div><label for="fPrio">Cuánto lo quiero</label><select id="fPrio"><option value="3">Muchísimo</option><option value="2" selected>Bastante</option><option value="1">Si sobra</option></select></div>
+        <div class="full actions"><button class="btn-red" type="submit" id="saveBtn">Añadir a mi lista</button><button type="button" id="cancelEdit" class="hide">Cancelar</button><span class="err" id="formErr" role="alert"></span></div>
+      </form>
+    </div>
+
+    <div class="tags" id="tags"></div>
+    <p class="foot" id="foot"></p>
+  </section>
+</main>
+
+<main class="admin hide" id="vAdmin">
+  <section class="panel">
+    <h3>Correos invitados</h3>
+    <p class="hint">Solo estos correos pueden entrar y ver las listas. Puedes pegar varios separados por comas o espacios.</p>
+    <form id="fInv" class="row"><input id="invMail" placeholder="sandra@gmail.com, bea@hotmail.com" aria-label="Correos para invitar"><button class="btn-red" type="submit">Invitar</button></form>
+    <p class="err" id="invErr" role="alert"></p>
+    <table class="stack"><thead><tr><th>Correo</th><th>Estado</th><th></th></tr></thead><tbody id="invRows"></tbody></table>
+  </section>
+  <section class="panel">
+    <h3>Participantes</h3>
+    <p class="hint">Vaciar su lista borra sus deseos. Borrar a alguien elimina su nombre, su lista y sus reservas; si sigue invitado, podrá volver a registrarse.</p>
+    <table class="stack"><thead><tr><th>Nombre</th><th>Correo</th><th class="num">Deseos</th><th class="num">Reservas</th><th></th></tr></thead><tbody id="userRows"></tbody></table>
+  </section>
+  <section class="panel danger">
+    <h3>Empezar de nuevo</h3>
+    <p class="hint">Para estas acciones escribe <b>BORRAR</b> en la casilla y pulsa el botón. No se pueden deshacer. Los correos invitados se mantienen.</p>
+    <div class="row" style="margin-bottom:12px"><input id="confirmTxt" placeholder="Escribe BORRAR" aria-label="Confirmación" style="max-width:220px"></div>
+    <div class="row">
+      <button type="button" class="btn-danger" data-reset="reservas">Borrar todas las reservas</button>
+      <button type="button" class="btn-danger" data-reset="listas">Vaciar todas las listas</button>
+      <button type="button" class="btn-red" data-reset="todo">Reiniciar todo (participantes, listas y reservas)</button>
+    </div>
+    <p class="err" id="resetErr" role="alert"></p>
+  </section>
+</main>
+
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(()=>{
+const C=window.CONFIG||{};
+const NAMES=C.NOMBRES||[];
+const STORES=[["Amazon","https://www.amazon.es/s?k="],["El Corte Inglés","https://www.elcorteingles.es/search-nwx/1/?s="],["Fnac","https://www.fnac.es/SearchResult/ResultList.aspx?Search="],["PcComponentes","https://www.pccomponentes.com/buscar/?query="],["Decathlon","https://www.decathlon.es/es/search?Ntt="],["Casa del Libro","https://www.casadellibro.com/?q="],["Google Shopping","https://www.google.com/search?tbm=shop&q="]];
+const HOSTS={amazon:"Amazon",amzn:"Amazon",elcorteingles:"El Corte Inglés",fnac:"Fnac",pccomponentes:"PcComponentes",decathlon:"Decathlon",casadellibro:"Casa del Libro",etsy:"Etsy",aliexpress:"AliExpress",zara:"Zara",ikea:"IKEA",mediamarkt:"MediaMarkt",carrefour:"Carrefour",sephora:"Sephora",primor:"Primor",druni:"Druni",nike:"Nike",adidas:"Adidas",apple:"Apple",lego:"LEGO",zalando:"Zalando",mango:"Mango",hm:"H&M",pullandbear:"Pull&Bear",bershka:"Bershka",leroymerlin:"Leroy Merlin",miravia:"Miravia",shein:"Shein",temu:"Temu",ebay:"eBay"};
+const PRIO={3:"♥♥♥ Muchísimo",2:"♥♥ Bastante",1:"♥ Si sobra"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const https=u=>/^https:\/\//i.test(u||"")?u:"";
+const norm=s=>String(s||"").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[̀-ͯ]/g,"");
+const shopOf=u=>{try{const h=new URL(u).hostname.replace(/^www\.|^es\./,"");const k=Object.keys(HOSTS).find(k=>h.split(".").includes(k));return k?HOSTS[k]:h}catch{return""}};
+const num=v=>parseFloat(String(v||"").replace(",","."));
+const euro=v=>{const n=num(v);return isFinite(n)?n.toLocaleString("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:n%1?2:0}):""};
+let toastT;function toast(m){$("toast").textContent=m;$("toast").classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.add("hide"),4500)}
+
+const VIEWS=["vLoading","vConfig","vLogin","vNoInv","vJoin","vApp","vAdmin"];
+function show(v){for(const x of VIEWS)$(x).classList.toggle("hide",x!==v)}
+
+if(!C.SUPABASE_URL||/TU-PROYECTO/.test(C.SUPABASE_URL)||!C.SUPABASE_KEY||/PEGA_AQUI/.test(C.SUPABASE_KEY)||!window.supabase){show("vConfig");return}
+const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+
+let session=null,uid=null,myMail="",isAdmin=false,perfiles=[],deseos=[],reservas=[],sel=null,editing=null,renaming=false,mode="lista",armed=null,autoTitle="",foto="",loadingNow=false;
+
+/* ---------- sesión ---------- */
+async function start(){
+  if(!session){$("meBox").classList.add("hide");resetLogin();show("vLogin");return}
+  uid=session.user.id;myMail=session.user.email||"";
+  const [inv,adm]=await Promise.all([sb.rpc("es_invitado"),sb.rpc("yo_admin")]);
+  isAdmin=adm.data===true;
+  if(inv.error){toast("No se puede conectar con la base de datos. Revisa la configuración.");show("vLogin");return}
+  if(inv.data!==true){$("noInvMail").textContent=myMail;$("meBox").classList.add("hide");show("vNoInv");return}
+  await load();render();
+}
+async function load(){
+  if(loadingNow)return;loadingNow=true;
+  try{
+    const [p,d,r]=await Promise.all([sb.from("perfiles").select("id,nombre"),sb.from("deseos").select("*").order("creado"),sb.from("reservas").select("deseo_id,user_id")]);
+    if(p.error||d.error||r.error)throw p.error||d.error||r.error;
+    perfiles=p.data;deseos=d.data;reservas=r.data;
+  }catch(e){toast("No se han podido cargar las listas.")}
+  finally{loadingNow=false}
+}
+const me=()=>perfiles.find(p=>p.id===uid);
+
+function render(){
+  if(!session)return;
+  const m=me();
+  $("meBox").classList.toggle("hide",!m);
+  if(!m||renaming){renderJoin(m);show("vJoin");return}
+  $("meName").textContent=m.nombre;
+  $("btnAdmin").classList.toggle("hide",!isAdmin||mode==="admin");
+  $("btnLista").classList.toggle("hide",mode!=="admin");
+  if(mode==="admin"){show("vAdmin");return}
+  show("vApp");
+  if(!sel||!perfiles.some(p=>p.id===sel))sel=uid;
+  renderPeople();renderList();renderBuys();
+}
+
+/* ---------- login por código ---------- */
+let cooldown=0,cdT;
+function resetLogin(){$("fEmail").classList.remove("hide");$("fCode").classList.add("hide");$("loginErr").textContent=""}
+async function sendCode(){
+  const email=$("email").value.trim().toLowerCase();
+  if(!email)return;
+  $("btnSend").disabled=true;$("loginErr").textContent="";
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  $("btnSend").disabled=false;
+  if(error){$("loginErr").textContent=/rate|seconds|after/i.test(error.message)?"Espera un minuto antes de pedir otro código.":"No se ha podido enviar el código: "+error.message;return}
+  $("sentTo").textContent=email;$("fEmail").classList.add("hide");$("fCode").classList.remove("hide");$("code").value="";$("code").focus();
+  cooldown=60;clearInterval(cdT);tickCd();cdT=setInterval(tickCd,1000);
+}
+function tickCd(){const b=$("btnResend");if(cooldown>0){b.disabled=true;b.textContent=`Reenviar código (${cooldown}s)`;cooldown--}else{b.disabled=false;b.textContent="Reenviar código";clearInterval(cdT)}}
+$("fEmail").addEventListener("submit",e=>{e.preventDefault();sendCode()});
+$("btnResend").addEventListener("click",sendCode);
+$("btnOtherMail").addEventListener("click",resetLogin);
+$("fCode").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const token=$("code").value.replace(/\D/g,"");
+  $("btnVerify").disabled=true;$("loginErr").textContent="";
+  const {error}=await sb.auth.verifyOtp({email:$("sentTo").textContent,token,type:"email"});
+  $("btnVerify").disabled=false;
+  if(error)$("loginErr").textContent="El código no es correcto o ha caducado. Revísalo o pide otro.";
+});
+async function logout(){await sb.auth.signOut();session=null;mode="lista";sel=null;start()}
+$("btnSalir").addEventListener("click",logout);$("btnSalir2").addEventListener("click",logout);
+
+/* ---------- nombre ---------- */
+function renderJoin(m){
+  $("joinTitle").textContent=m?"Cambia tu nombre":"¿Quién eres?";
+  $("joinSub").textContent=m?"Tu lista se queda igual, solo cambia cómo te ven los demás.":"Elige tu nombre para crear tu lista. Solo tú podrás cambiarla.";
+  $("joinCancel").classList.toggle("hide",!m);
+  const taken=new Set(perfiles.filter(p=>p.id!==uid).map(p=>norm(p.nombre)));
+  $("nameChips").innerHTML=NAMES.map(n=>`<button type="button" data-n="${esc(n)}" ${taken.has(norm(n))?"disabled":""}>${esc(n)}</button>`).join("");
+}
+async function saveName(n){
+  n=n.trim().replace(/\s+/g," ");$("joinErr").textContent="";
+  if(!n){$("joinErr").textContent="Escribe tu nombre.";return}
+  const q=me()?sb.from("perfiles").update({nombre:n}).eq("id",uid):sb.from("perfiles").insert({id:uid,nombre:n});
+  const {error}=await q;
+  if(error){$("joinErr").textContent=error.code==="23505"?"Ese nombre ya lo tiene otra persona.":"No se ha podido guardar.";return}
+  renaming=false;sel=uid;$("joinName").value="";await load();render();
+}
+$("nameChips").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b&&!b.disabled)saveName(b.dataset.n)});
+$("fJoin").addEventListener("submit",e=>{e.preventDefault();saveName($("joinName").value)});
+$("joinCancel").addEventListener("click",()=>{renaming=false;render()});
+$("btnRename").addEventListener("click",()=>{renaming=true;$("joinName").value=me()?.nombre||"";render()});
+
+/* ---------- listas ---------- */
+function renderPeople(){
+  const order=n=>{const i=NAMES.findIndex(x=>norm(x)===norm(n));return i<0?99:i};
+  const ps=[...perfiles].sort((a,b)=>(a.id===uid?-1:b.id===uid?1:0)||order(a.nombre)-order(b.nombre)||a.nombre.localeCompare(b.nombre,"es"));
+  $("people").innerHTML=ps.map(p=>`<button type="button" data-p="${esc(p.id)}" aria-current="${p.id===sel}"><span>${esc(p.nombre)}${p.id===uid?' <span class="you">(tú)</span>':""}</span><span class="n">${deseos.filter(d=>d.owner===p.id).length}</span></button>`).join("");
+  const joined=new Set(perfiles.map(p=>norm(p.nombre)));const pend=NAMES.filter(n=>!joined.has(norm(n)));
+  $("foot").textContent=pend.length?`Todavía no han entrado: ${pend.join(", ")}.`:"";
+}
+const resOf=id=>reservas.find(r=>r.deseo_id===id);
+function renderList(){
+  const L=perfiles.find(p=>p.id===sel),isMe=sel===uid;
+  const items=deseos.filter(d=>d.owner===sel).sort((a,b)=>b.prioridad-a.prioridad||String(a.creado).localeCompare(String(b.creado)));
+  $("listTitle").textContent=isMe?"Tu lista":"La lista de "+L.nombre;
+  const total=items.reduce((s,i)=>s+(num(i.precio)||0),0);
+  $("listSum").textContent=items.length?`${items.length} ${items.length===1?"deseo":"deseos"}${total?" · unos "+euro(total)+" en total":""}`:"";
+  $("addBox").classList.toggle("hide",!isMe);
+  if(!items.length){$("tags").innerHTML=`<div class="empty">${isMe?"Tu lista está vacía. Pega arriba el enlace de algo que te guste.":esc(L.nombre)+" aún no ha apuntado nada."}</div>`;return}
+  $("tags").innerHTML=items.map(it=>{
+    const url=https(it.url),r=isMe?null:resOf(it.id),mine=r&&r.user_id===uid,other=r&&!mine,pic=https(it.foto);
+    let t=url?`<a href="${esc(url)}" target="_blank" rel="noopener">Ver en ${esc(it.tienda||"la tienda")}</a>`:"";
+    if(isMe)t+=`<button type="button" data-edit="${esc(it.id)}">Editar</button><button type="button" data-del="${esc(it.id)}">${armed==="del"+it.id?"¿Seguro? Borrar":"Borrar"}</button>`;
+    else if(mine)t+=`<button type="button" data-unres="${esc(it.id)}">Ya no lo compro</button>`;
+    else if(!other)t+=`<button type="button" data-res="${esc(it.id)}">Lo compro yo</button>`;
+    return `<article class="tag${other?" taken":""}${mine?" mine-res":""}">
+      ${mine?'<span class="badge">Lo regalas tú</span>':other?'<span class="badge">Alguien ya lo va a regalar</span>':""}
+      ${pic?`<img class="pic" src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}
+      <h4>${esc(it.titulo)}</h4>
+      <div class="meta">${it.precio?`<span class="price">${esc(euro(it.precio)||it.precio)}</span>`:""}<span class="prio">${esc(PRIO[it.prioridad]||PRIO[2])}</span>${it.tienda?`<span class="shop">${esc(it.tienda)}</span>`:""}</div>
+      ${it.nota?`<p class="note">${esc(it.nota)}</p>`:""}
+      <div class="tools">${t}</div></article>`}).join("");
+}
+function renderBuys(){
+  const mine=reservas.filter(r=>r.user_id===uid).map(r=>{const d=deseos.find(x=>x.id===r.deseo_id);const p=d&&perfiles.find(x=>x.id===d.owner);return d&&p?`<li><b>${esc(p.nombre)}</b>: ${esc(d.titulo)}</li>`:""}).filter(Boolean);
+  $("mybuys").innerHTML=`<strong>Lo que vas a regalar</strong>${mine.length?`<ul>${mine.join("")}</ul>`:"<p>Marca «Lo compro yo» en un deseo para que nadie lo repita.</p>"}`;
+}
+document.addEventListener("error",e=>{if(e.target.matches?.("img.pic"))e.target.remove()},true);
+$("people").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;sel=b.dataset.p;armed=null;resetForm();render()});
+
+/* ---------- formulario ---------- */
+function setFoto(u){foto=https(u);$("photoBox").classList.toggle("hide",!foto);if(foto)$("fImg").src=foto;else $("fImg").removeAttribute("src")}
+function resetForm(){editing=null;autoTitle="";$("fItem").reset();$("fPrio").value="2";setFoto("");$("fetchSt").textContent="";$("formErr").textContent="";$("formTitle").textContent="Añadir un deseo";$("saveBtn").textContent="Añadir a mi lista";$("cancelEdit").classList.add("hide")}
+let lastFetched="",fetchSeq=0;
+async function fetchPreview(){
+  let url=$("fUrl").value.trim();if(!url)return;
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  try{new URL(url)}catch{return}
+  if(url===lastFetched)return;lastFetched=url;
+  const my=++fetchSeq;$("fetchSt").textContent="Buscando la foto y el precio…";
+  try{
+    const {data,error}=await sb.functions.invoke("preview",{body:{url}});
+    if(my!==fetchSeq)return;
+    if(error||!data)throw error;
+    if(data.titulo&&(!$("fTitle").value||$("fTitle").value===autoTitle)){$("fTitle").value=data.titulo;autoTitle=data.titulo}
+    if(data.precio&&!$("fPrice").value)$("fPrice").value=String(data.precio).replace(".",",");
+    if(data.foto)setFoto(data.foto);
+    $("fetchSt").textContent=data.foto?"¡Listo! Revisa los datos y guarda.":"Esta tienda no deja ver la foto. Puedes guardarlo igualmente.";
+  }catch{if(my===fetchSeq)$("fetchSt").textContent="No he podido leer esa página. Rellena los datos a mano."}
+}
+$("fUrl").addEventListener("change",fetchPreview);
+$("fUrl").addEventListener("paste",()=>setTimeout(fetchPreview,50));
+$("fImgDel").addEventListener("click",()=>setFoto(""));
+$("cancelEdit").addEventListener("click",resetForm);
+function renderStores(){const q=$("q").value.trim();$("stores").innerHTML=STORES.map(([n,u])=>`<a href="${esc(u+encodeURIComponent(q))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}
+$("q").addEventListener("input",renderStores);renderStores();
+$("fItem").addEventListener("submit",async e=>{
+  e.preventDefault();$("formErr").textContent="";
+  let url=$("fUrl").value.trim();
+  if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
+  url=url.replace(/^http:/i,"https:");
+  if(url){try{new URL(url)}catch{$("formErr").textContent="Ese enlace no parece válido.";return}}
+  const titulo=$("fTitle").value.trim();if(!titulo){$("formErr").textContent="Pon qué es.";return}
+  const row={titulo,url:url||null,tienda:url?shopOf(url):null,precio:$("fPrice").value.trim().replace(/[€\s]/g,"")||null,nota:$("fNote").value.trim()||null,prioridad:+$("fPrio").value,foto:foto||null};
+  $("saveBtn").disabled=true;
+  const {error}=editing?await sb.from("deseos").update(row).eq("id",editing):await sb.from("deseos").insert(row);
+  $("saveBtn").disabled=false;
+  if(error){$("formErr").textContent="No se ha podido guardar. Inténtalo otra vez.";return}
+  resetForm();lastFetched="";await load();render();
+});
+$("tags").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.edit){const it=deseos.find(x=>x.id===b.dataset.edit);if(!it)return;editing=it.id;
+    $("fUrl").value=it.url||"";lastFetched=it.url||"";$("fTitle").value=it.titulo;autoTitle="";$("fPrice").value=it.precio||"";$("fNote").value=it.nota||"";$("fPrio").value=String(it.prioridad);setFoto(it.foto);
+    $("formTitle").textContent="Editar deseo";$("saveBtn").textContent="Guardar cambios";$("cancelEdit").classList.remove("hide");$("fetchSt").textContent="";$("addBox").scrollIntoView({behavior:"smooth"});return}
+  if(b.dataset.del){const k="del"+b.dataset.del;if(armed!==k){armed=k;renderList();setTimeout(()=>{if(armed===k){armed=null;renderList()}},4000);return}
+    armed=null;const {error}=await sb.from("deseos").delete().eq("id",b.dataset.del);if(error)toast("No se ha podido borrar.");if(editing===b.dataset.del)resetForm()}
+  else if(b.dataset.res){const {error}=await sb.from("reservas").insert({deseo_id:b.dataset.res});if(error)toast(error.code==="23505"?"Alguien se te ha adelantado: ya lo va a regalar otra persona.":"No se ha podido reservar.")}
+  else if(b.dataset.unres){const {error}=await sb.from("reservas").delete().eq("deseo_id",b.dataset.unres).eq("user_id",uid);if(error)toast("No se ha podido anular.")}
+  else return;
+  await load();render();
+});
+
+/* ---------- administración ---------- */
+let invitados=[],usuarios=[];
+async function loadAdmin(){
+  const [i,u]=await Promise.all([sb.from("permitidos").select("email,creado").order("creado"),sb.rpc("admin_usuarios")]);
+  if(i.error||u.error){toast("No se han podido cargar los datos de administración.");return}
+  invitados=i.data;usuarios=u.data;renderAdmin();
+}
+function armBtn(key,label,cls=""){return `<button type="button" class="${cls}" data-a="${esc(key)}">${armed===key?"¿Seguro?":esc(label)}</button>`}
+function renderAdmin(){
+  const regMails=new Set(usuarios.map(u=>norm(u.email)));
+  $("invRows").innerHTML=invitados.length?invitados.map(i=>`<tr><td data-l="Correo">${esc(i.email)}</td><td data-l="Estado"><span class="pill">${regMails.has(norm(i.email))?"Registrado":"Aún no ha entrado"}</span></td><td>${armBtn("inv:"+i.email,"Quitar invitación","btn-danger")}</td></tr>`).join(""):`<tr><td colspan="3" class="mute">Todavía no has invitado a nadie.</td></tr>`;
+  $("userRows").innerHTML=usuarios.length?usuarios.map(u=>`<tr><td data-l="Nombre"><b>${esc(u.nombre)}</b>${u.id===uid?' <span class="mute">(tú)</span>':""}</td><td data-l="Correo">${esc(u.email)}</td><td class="num" data-l="Deseos">${u.deseos}</td><td class="num" data-l="Reservas">${u.reservas}</td>
+    <td><div class="row">${armBtn("vaciar:"+u.id,"Vaciar lista")}${armBtn("reservas:"+u.id,"Quitar reservas")}${armBtn("borrar:"+u.id,"Borrar","btn-danger")}</div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">Nadie se ha registrado todavía.</td></tr>`;
+}
+$("btnAdmin").addEventListener("click",async()=>{mode="admin";armed=null;render();await loadAdmin()});
+$("btnLista").addEventListener("click",async()=>{mode="lista";armed=null;await load();render()});
+$("fInv").addEventListener("submit",async e=>{
+  e.preventDefault();$("invErr").textContent="";
+  const mails=[...new Set($("invMail").value.toLowerCase().split(/[\s,;]+/).filter(Boolean))];
+  const bad=mails.filter(m=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m));
+  if(!mails.length)return;if(bad.length){$("invErr").textContent="Revisa estos correos: "+bad.join(", ");return}
+  const {error}=await sb.from("permitidos").upsert(mails.map(email=>({email})),{onConflict:"email",ignoreDuplicates:true});
+  if(error){$("invErr").textContent="No se han podido guardar los correos.";return}
+  $("invMail").value="";toast(mails.length===1?"Correo invitado.":mails.length+" correos invitados.");loadAdmin();
+});
+$("vAdmin").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;const key=b.dataset.a;
+  if(armed!==key){armed=key;renderAdmin();setTimeout(()=>{if(armed===key){armed=null;renderAdmin()}},4000);return}
+  armed=null;const i=key.indexOf(":"),act=key.slice(0,i),arg=key.slice(i+1);let r;
+  if(act==="inv")r=await sb.from("permitidos").delete().eq("email",arg);
+  else if(act==="vaciar")r=await sb.rpc("admin_vaciar_lista",{uid:arg});
+  else if(act==="reservas")r=await sb.rpc("admin_quitar_reservas",{uid:arg});
+  else if(act==="borrar")r=await sb.rpc("admin_borrar_usuario",{uid:arg});
+  if(r?.error)toast("No se ha podido hacer.");else toast("Hecho.");
+  await loadAdmin();await load();
+});
+document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",async()=>{
+  $("resetErr").textContent="";
+  if($("confirmTxt").value.trim().toUpperCase()!=="BORRAR"){$("resetErr").textContent="Escribe BORRAR en la casilla para confirmar.";return}
+  const {error}=await sb.rpc("admin_reset",{modo:b.dataset.reset});
+  if(error){$("resetErr").textContent="No se ha podido hacer.";return}
+  $("confirmTxt").value="";toast("Hecho.");await load();await loadAdmin();if(!me()){mode="lista";render()}
+}));
+
+/* ---------- arranque ---------- */
+sb.auth.onAuthStateChange((ev,s)=>{
+  const was=session?.user?.id;session=s;
+  if(ev==="INITIAL_SESSION"||ev==="SIGNED_OUT"||(s&&s.user.id!==was))setTimeout(start,0);
+});
+setInterval(()=>{if(session&&!document.hidden&&mode==="lista"&&me())load().then(render)},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&mode==="lista"&&me())load().then(render)});
+})();
+</script>
+</body>
+</html>
